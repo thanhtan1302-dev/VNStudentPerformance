@@ -43,7 +43,7 @@ form.addEventListener("submit", async (event) => {
 
   try {
     const apiBaseUrl = window.location.hostname.endsWith("github.io")
-      ? "https://vnstudentperformance-api.onrender.com"
+      ? "https://vnstudentperformance.onrender.com"
       : "";
 
     const response = await fetch(`${apiBaseUrl}/api/predict`, {
