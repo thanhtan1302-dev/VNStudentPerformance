@@ -1,14 +1,62 @@
-# Hệ thống dự báo điểm cuối kỳ của học sinh
+<div align="center">
 
-Đồ án xây dựng phần mềm mô phỏng dự báo điểm cuối kỳ của học sinh dựa trên thuật toán **Random Forest Regression**. Người dùng nhập thông tin học sinh, gia đình và điểm số hiện tại; ứng dụng tạo đầu ra gồm điểm dự báo cho 7 môn: Toán, Vật lý, Hóa học, Sinh học, Ngữ văn, Lịch sử và Tiếng Anh.
+# 🎓 Hệ thống dự báo điểm cuối kỳ
 
-Sau khi dự báo, phần mềm cho phép nhập điểm thực tế để đối chiếu sai số tuyệt đối, sai số tuyệt đối trung bình (MAE) và độ chính xác ước tính theo từng môn.
+### Mô phỏng kết quả học tập bằng Random Forest Regression
 
-> Phiên bản mô phỏng trong kho dùng dữ liệu và mô hình đã huấn luyện sẵn. Kết quả chỉ mang tính hỗ trợ học tập, không thay thế đánh giá chính thức của nhà trường.
+[![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org)
+[![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com)
+[![Scikit-Learn](https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)](https://scikit-learn.org)
+[![Bootstrap-like](https://img.shields.io/badge/Web-HTML%20%7C%20CSS%20%7C%20JS-7952B3?style=for-the-badge)](https://developer.mozilla.org)
+
+**Ứng dụng dự báo điểm cuối kỳ của 7 môn học**
+
+[Demo trực tiếp](http://127.0.0.1:5000) · [Báo cáo đồ án](./Đồ%20án%20-%20Dự%20báo%20sớm%20điểm%20cuối%20kỳ.pdf) · [Notebook phân tích](./VNStudentPerformance_281126.ipynb)
+
+</div>
+
+> [!IMPORTANT]
+> Đây là mô hình hỗ trợ học tập và dự báo tham khảo. Kết quả không thay thế đánh giá chính thức của nhà trường.
+
+## 📸 Giao diện ứng dụng
+
+<p align="center">
+  <img src="./assets/preview.png" alt="Giao diện phần mềm dự báo điểm cuối kỳ" width="100%">
+</p>
+
+## 📌 Mục lục
+
+- [Giới thiệu](#giới-thiệu)
+- [Tính năng](#tính-năng)
+- [Công nghệ sử dụng](#công-nghệ-sử-dụng)
+- [Cấu trúc dự án](#cấu-trúc-dự-án)
+- [Cài đặt và chạy](#cài-đặt-và-chạy)
+- [Hướng dẫn sử dụng](#hướng-dẫn-sử-dụng)
+- [API dự đoán](#api-dự-đoán)
+- [Xử lý lỗi](#xử-lý-lỗi)
+
+## Giới thiệu
+
+Đồ án xây dựng phần mềm mô phỏng dự báo điểm cuối kỳ của học sinh dựa trên **7 mô hình Random Forest Regression**. Người dùng nhập thông tin học sinh, gia đình và điểm hiện tại để nhận điểm dự báo cho:
+
+| Tự nhiên | Xã hội |
+|---|---|
+| Toán, Vật lý, Hóa học, Sinh học | Ngữ văn, Lịch sử, Tiếng Anh |
+
+Sau dự báo, người dùng có thể nhập điểm thực tế để xem sai số từng môn, MAE và độ chính xác ước tính.
+
+## Tính năng
+
+- ✅ Dự báo điểm 7 môn cùng lúc
+- ✅ Chuẩn hóa dữ liệu bằng scaler riêng cho từng mô hình
+- ✅ Giới hạn kết quả trong thang điểm 0–10
+- ✅ Đối chiếu điểm dự báo với điểm thực tế
+- ✅ Tính sai lệch, MAE và độ chính xác theo từng môn
+- ✅ Giao diện tối giản, dễ sử dụng trên máy tính
 
 ---
 
-## 1. Công nghệ sử dụng
+## Công nghệ sử dụng
 
 - **Backend:** Python, Flask
 - **Mô hình học máy:** Scikit-learn, Random Forest Regressor
