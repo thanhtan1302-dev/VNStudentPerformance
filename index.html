@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f5ef">
+  <title>Dự báo điểm cuối kỳ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Trang dự báo điểm cuối kỳ">
+      <span class="brand-mark" aria-hidden="true">Đ</span>
+      <span>HỌC TẬP <span class="brand-light">/ DỰ BÁO</span></span>
+    </a>
+    <span class="top-note"><span class="status-dot"></span> MÔ HÌNH RANDOM FOREST</span>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro-copy">
+        <p class="eyebrow">CÔNG CỤ HỖ TRỢ HỌC TẬP <span>·</span> 01</p>
+        <h1 id="page-title">Ước tính kết quả<br><span>cuối kỳ.</span></h1>
+        <p class="intro-text">Nhập thông tin học sinh và gia đình để xem mức điểm dự báo từ mô hình.</p>
+      </div>
+      <div class="intro-stamp" aria-hidden="true">
+        <span class="stamp-number">07</span>
+        <span class="stamp-label">MÔN HỌC<br>ĐẦU VÀO</span>
+      </div>
+    </section>
+
+    <form id="prediction-form">
+      <section class="form-section">
+        <div class="section-heading">
+          <span class="section-index">01</span>
+          <div><h2>Thông tin học sinh</h2><p>Thông tin cá nhân và kết quả học tập hiện tại</p></div>
+        </div>
+        <div class="field-grid student-grid">
+          <label class="field"><span>Tuổi</span><select name="age" required><option value="" disabled selected>Chọn tuổi</option><option value="15">15 tuổi</option><option value="16">16 tuổi</option><option value="17">17 tuổi</option></select></label>
+          <label class="field"><span>Lớp</span><select name="grade" required><option value="" disabled selected>Chọn lớp</option><option value="10">Lớp 10</option><option value="11">Lớp 11</option><option value="12">Lớp 12</option></select></label>
+          <label class="field"><span>Giới tính</span><select name="gender" required><option value="" disabled selected>Chọn giới tính</option><option value="Nam">Nam</option><option value="Nữ">Nữ</option></select></label>
+          <label class="field"><span>Vùng cư trú</span><select name="area" required><option value="" disabled selected>Chọn khu vực</option><option value="Rural">Rural</option><option value="Urban">Urban</option><option value="Mountainous">Mountainous</option></select></label>
+        </div>
+        <div class="score-heading"><span>Điểm các môn học</span><span class="score-scale">THANG ĐIỂM 0–10</span></div>
+        <div class="field-grid score-grid">
+          <label class="field score-field"><span>PHYSICS</span><input name="PHYSICS" type="number" min="0" max="10" step="0.1" placeholder="0.0" required></label>
+          <label class="field score-field"><span>CHEMISTRY</span><input name="CHEMISTRY" type="number" min="0" max="10" step="0.1" placeholder="0.0" required></label>
+          <label class="field score-field"><span>BIOLOGY</span><input name="BIOLOGY" type="number" min="0" max="10" step="0.1" placeholder="0.0" required></label>
+          <label class="field score-field"><span>LITERATURE</span><input name="LITERATURE" type="number" min="0" max="10" step="0.1" placeholder="0.0" required></label>
+          <label class="field score-field"><span>HISTORY</span><input name="HISTORY" type="number" min="0" max="10" step="0.1" placeholder="0.0" required></label>
+          <label class="field score-field"><span>ENGLISH</span><input name="ENGLISH" type="number" min="0" max="10" step="0.1" placeholder="0.0" required></label>
+          <label class="field score-field"><span>MATH</span><input name="MATH" type="number" min="0" max="10" step="0.1" placeholder="0.0" required></label>
+        </div>
+      </section>
+
+      <section class="form-section family-section">
+        <div class="section-heading">
+          <span class="section-index">02</span>
+          <div><h2>Thông tin gia đình</h2><p>Độ tuổi và nghề nghiệp của cha mẹ</p></div>
+        </div>
+        <div class="field-grid family-grid">
+          <label class="field"><span>Tuổi của bố</span><input name="father_age" type="number" min="18" max="100" placeholder="Ví dụ: 45" required></label>
+          <label class="field"><span>Nghề nghiệp của bố</span><select name="father_job" required><option value="" disabled selected>Chọn nghề nghiệp</option><option value="Kinh_Doanh_Nho">Kinh_Doanh_Nho</option><option value="Lao_Động_Phổ_Thông">Lao_Động_Phổ_Thông</option><option value="Nông_Lâm_Ngư_Nghiệp">Nông_Lâm_Ngư_Nghiệp</option><option value="Khác">Khác</option></select></label>
+          <label class="field"><span>Tuổi của mẹ</span><input name="mother_age" type="number" min="18" max="100" placeholder="Ví dụ: 42" required></label>
+          <label class="field"><span>Nghề nghiệp của mẹ</span><select name="mother_job" required><option value="" disabled selected>Chọn nghề nghiệp</option><option value="Kinh_Doanh_Nho">Kinh_Doanh_Nho</option><option value="Lao_Động_Phổ_Thông">Lao_Động_Phổ_Thông</option><option value="Nông_Lâm_Ngư_Nghiệp">Nông_Lâm_Ngư_Nghiệp</option><option value="Khác">Khác</option></select></label>
+        </div>
+      </section>
+
+      <section class="action-row" aria-label="Dự đoán điểm cuối kỳ">
+        <p>DỰ ĐOÁN CẢ BẢY MÔN</p>
+        <div class="action-buttons">
+          <button class="predict-button" type="submit"><span>Dự đoán cuối kỳ</span><span class="button-sub" aria-hidden="true">↗</span></button>
+        </div>
+      </section>
+    </form>
+
+    <section id="result" class="result" aria-live="polite" hidden>
+      <div class="result-rule"></div>
+      <div class="result-heading"><p class="eyebrow">KẾT QUẢ DỰ BÁO</p><h2>Điểm dự đoán cuối kỳ</h2></div>
+      <div class="result-grid">
+        <article class="result-item" data-result="MATH"><span class="result-subject">Toán</span><strong class="result-value">—</strong><span>điểm</span></article>
+        <article class="result-item" data-result="PHYSICS"><span class="result-subject">Lý</span><strong class="result-value">—</strong><span>điểm</span></article>
+        <article class="result-item" data-result="CHEMISTRY"><span class="result-subject">Hóa</span><strong class="result-value">—</strong><span>điểm</span></article>
+        <article class="result-item" data-result="BIOLOGY"><span class="result-subject">Sinh</span><strong class="result-value">—</strong><span>điểm</span></article>
+        <article class="result-item" data-result="HISTORY"><span class="result-subject">Sử</span><strong class="result-value">—</strong><span>điểm</span></article>
+        <article class="result-item" data-result="ENGLISH"><span class="result-subject">Anh</span><strong class="result-value">—</strong><span>điểm</span></article>
+        <article class="result-item" data-result="LITERATURE"><span class="result-subject">Văn</span><strong class="result-value">—</strong><span>điểm</span></article>
+      </div>
+    </section>
+    <section id="error-analysis" class="error-analysis" aria-labelledby="error-title" hidden>
+      <div class="result-rule"></div>
+      <div class="result-heading">
+        <p class="eyebrow">ĐỘ CHÍNH XÁC DỰ ĐOÁN</p>
+        <h2 id="error-title">Đối chiếu với điểm thực tế</h2>
+        <p class="error-instructions">Nhập điểm cuối kỳ thực tế để xem sai số. Độ chính xác ước tính = 100% − (|sai số| / 10 × 100%).</p>
+      </div>
+      <form id="error-form">
+        <div class="field-grid actual-score-grid">
+          <label class="field"><span>Toán</span><input name="MATH" type="number" min="0" max="10" step="0.01" placeholder="0–10" required></label>
+          <label class="field"><span>Lý</span><input name="PHYSICS" type="number" min="0" max="10" step="0.01" placeholder="0–10" required></label>
+          <label class="field"><span>Hóa</span><input name="CHEMISTRY" type="number" min="0" max="10" step="0.01" placeholder="0–10" required></label>
+          <label class="field"><span>Sinh</span><input name="BIOLOGY" type="number" min="0" max="10" step="0.01" placeholder="0–10" required></label>
+          <label class="field"><span>Sử</span><input name="HISTORY" type="number" min="0" max="10" step="0.01" placeholder="0–10" required></label>
+          <label class="field"><span>Anh</span><input name="ENGLISH" type="number" min="0" max="10" step="0.01" placeholder="0–10" required></label>
+          <label class="field"><span>Văn</span><input name="LITERATURE" type="number" min="0" max="10" step="0.01" placeholder="0–10" required></label>
+        </div>
+        <button class="compare-button" type="submit">Xem biểu đồ sai số</button>
+      </form>
+      <div id="error-chart" class="error-chart" role="list" aria-label="Sai số dự đoán theo từng môn" hidden>
+        <div class="error-chart-heading"><span>MÔN HỌC</span><span>ĐỘ LỆCH (ĐIỂM)</span><span>SAI SỐ</span><span>CHÍNH XÁC</span></div>
+        <div class="error-item" data-error="MATH" role="listitem"><span class="error-subject">Toán</span><div class="error-track"><span class="error-bar"></span></div><strong class="error-value"></strong><strong class="error-accuracy"></strong></div>
+        <div class="error-item" data-error="PHYSICS" role="listitem"><span class="error-subject">Lý</span><div class="error-track"><span class="error-bar"></span></div><strong class="error-value"></strong><strong class="error-accuracy"></strong></div>
+        <div class="error-item" data-error="CHEMISTRY" role="listitem"><span class="error-subject">Hóa</span><div class="error-track"><span class="error-bar"></span></div><strong class="error-value"></strong><strong class="error-accuracy"></strong></div>
+        <div class="error-item" data-error="BIOLOGY" role="listitem"><span class="error-subject">Sinh</span><div class="error-track"><span class="error-bar"></span></div><strong class="error-value"></strong><strong class="error-accuracy"></strong></div>
+        <div class="error-item" data-error="HISTORY" role="listitem"><span class="error-subject">Sử</span><div class="error-track"><span class="error-bar"></span></div><strong class="error-value"></strong><strong class="error-accuracy"></strong></div>
+        <div class="error-item" data-error="ENGLISH" role="listitem"><span class="error-subject">Anh</span><div class="error-track"><span class="error-bar"></span></div><strong class="error-value"></strong><strong class="error-accuracy"></strong></div>
+        <div class="error-item" data-error="LITERATURE" role="listitem"><span class="error-subject">Văn</span><div class="error-track"><span class="error-bar"></span></div><strong class="error-value"></strong><strong class="error-accuracy"></strong></div>
+      </div>
+      <div class="error-summary" aria-live="polite" hidden>
+        <span>Sai số tuyệt đối trung bình (MAE)<strong id="mae-value"></strong></span>
+        <span>Độ chính xác trung bình<strong id="accuracy-value"></strong></span>
+      </div>
+      <div class="error-legend"><span><i class="legend-over"></i>Dự đoán cao hơn thực tế</span><span><i class="legend-under"></i>Dự đoán thấp hơn thực tế</span></div>
+    </section>
+    <p id="form-error" class="form-error" role="alert" hidden></p>
+    <footer><span>ƯỚC TÍNH THAM KHẢO</span><span>KẾT QUẢ THỰC TẾ CÓ THỂ KHÁC BIỆT</span></footer>
+  </main>
+</body>
+</html>
