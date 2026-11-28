@@ -3,6 +3,7 @@ from pathlib import Path
 import joblib
 import pandas as pd
 from flask import Flask, jsonify, request, send_from_directory
+from flask_cors import CORS
 
 
 ROOT = Path(__file__).resolve().parent
@@ -34,6 +35,7 @@ ARTIFACTS = {
     ),
 }
 app = Flask(__name__, static_folder=None)
+CORS(app)
 models = {target: joblib.load(paths[0]) for target, paths in ARTIFACTS.items()}
 FEATURES = {
     target: list(getattr(model, "feature_names_in_", []))

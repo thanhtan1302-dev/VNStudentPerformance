@@ -42,11 +42,11 @@ form.addEventListener("submit", async (event) => {
   };
 
   try {
-    if (window.location.hostname.endsWith("github.io")) {
-      throw new Error("Giao diện GitHub Pages chỉ hiển thị bản tĩnh. Hãy chạy Flask local bằng python app.py để sử dụng chức năng dự đoán.");
-    }
+    const apiBaseUrl = window.location.hostname.endsWith("github.io")
+      ? "https://vnstudentperformance-api.onrender.com"
+      : "";
 
-    const response = await fetch("/api/predict", {
+    const response = await fetch(`${apiBaseUrl}/api/predict`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
