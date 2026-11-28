@@ -11,7 +11,7 @@
 
 **Ứng dụng dự báo điểm cuối kỳ của 7 môn học**
 
-[Demo trực tiếp](http://127.0.0.1:5000) · [Báo cáo đồ án](./Đồ%20án%20-%20Dự%20báo%20sớm%20điểm%20cuối%20kỳ.pdf) · [Notebook phân tích](./VNStudentPerformance_281126.ipynb)
+[Demo trực tiếp](https://thanhtan1302-dev.github.io/VNStudentPerformance/) · [Báo cáo đồ án](./Đồ%20án%20-%20Dự%20báo%20sớm%20điểm%20cuối%20kỳ.pdf) · [Notebook phân tích](./VNStudentPerformance_281126.ipynb)
 
 </div>
 
