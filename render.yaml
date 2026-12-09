@@ -6,3 +6,6 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: streamlit run app.py --server.address 0.0.0.0 --server.port $PORT --server.headless true
     autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false

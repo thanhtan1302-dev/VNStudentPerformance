@@ -12,6 +12,8 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import train_test_split
 
+from history_storage import load_history_from_database
+
 
 BASE_DIR = Path(__file__).resolve().parent
 CLEAN_DATA_PATH = BASE_DIR / "clean_data.csv"
@@ -121,6 +123,7 @@ def history_rows_to_training_frame(history, preprocessing):
 
 
 def retrain_random_forest():
+    load_history_from_database(HISTORY_PATH)
     history_data_hash = get_history_data_hash()
     last_history_hash = get_last_trained_history_hash()
     if history_data_hash is not None and history_data_hash == last_history_hash:

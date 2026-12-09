@@ -11,6 +11,10 @@ import streamlit as st
 
 from ui_styles import apply_app_styles, render_app_header
 from model_trainer import retrain_random_forest
+from history_storage import (
+    load_history_from_database,
+    save_history_to_database,
+)
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -103,22 +107,25 @@ def normalize_history(history):
 
 
 def load_prediction_history():
-    if not HISTORY_PATH.exists():
-        return pd.DataFrame(columns=HISTORY_COLUMNS)
-    read_options = {
-        "dtype": {"prediction_id": "string", "student_id": "string"},
-        "sep": None,
-        "engine": "python",
-    }
-    try:
-        history = pd.read_csv(HISTORY_PATH, encoding="utf-8-sig", **read_options)
-    except UnicodeDecodeError:
-        history = pd.read_csv(HISTORY_PATH, encoding="cp1258", **read_options)
+    history = load_history_from_database(HISTORY_PATH)
+    if history is None:
+        if not HISTORY_PATH.exists():
+            return pd.DataFrame(columns=HISTORY_COLUMNS)
+        read_options = {
+            "dtype": {"prediction_id": "string", "student_id": "string"},
+            "sep": None,
+            "engine": "python",
+        }
+        try:
+            history = pd.read_csv(HISTORY_PATH, encoding="utf-8-sig", **read_options)
+        except UnicodeDecodeError:
+            history = pd.read_csv(HISTORY_PATH, encoding="cp1258", **read_options)
     return normalize_history(history)
 
 
 def save_prediction_history(history):
     history = normalize_history(history)
+    save_history_to_database(history)
     legacy_temporary_path = HISTORY_PATH.with_suffix(".csv.tmp")
     legacy_temporary_path.unlink(missing_ok=True)
 
