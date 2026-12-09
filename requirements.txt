@@ -1,0 +1,10 @@
+joblib>=1.4
+lightgbm>=4.0
+matplotlib>=3.8
+openpyxl>=3.1
+pandas>=2.1
+scikit-learn>=1.4
+seaborn>=0.13
+shap>=0.50
+streamlit>=1.35
+xgboost>=2.0

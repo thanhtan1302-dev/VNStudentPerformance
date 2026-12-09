@@ -1,0 +1,46 @@
+{
+  "version": "rf_20261206_234530",
+  "created_at": "2026-12-06T23:45:30+07:00",
+  "algorithm": "RandomForestRegressor",
+  "parameters": {
+    "bootstrap": true,
+    "ccp_alpha": 0.0,
+    "criterion": "squared_error",
+    "max_depth": 15,
+    "max_features": "sqrt",
+    "max_leaf_nodes": null,
+    "max_samples": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 1,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "n_estimators": 400,
+    "n_jobs": -1,
+    "oob_score": false,
+    "random_state": 42,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "metrics": {
+    "MAE": 0.4920772547968557,
+    "RMSE": 0.6075981867415478,
+    "R2": 0.7255647250722692,
+    "train_rows": 354,
+    "test_rows": 89,
+    "total_rows": 443,
+    "clean_rows": 437,
+    "history_rows_added": 6
+  },
+  "data_files": {
+    "clean_data": "G:\\Thanh Tan\\VB2 (TTNT)\\HK1-2027\\Đồ án\\Demo_041226\\clean_data.csv",
+    "history": "G:\\Thanh Tan\\VB2 (TTNT)\\HK1-2027\\Đồ án\\Demo_041226\\prediction_history.csv",
+    "merged_training_data": "G:\\Thanh Tan\\VB2 (TTNT)\\HK1-2027\\Đồ án\\Demo_041226\\model_versions\\rf_20261206_234530\\clean_data_with_history.csv"
+  },
+  "artifacts": {
+    "model": "G:\\Thanh Tan\\VB2 (TTNT)\\HK1-2027\\Đồ án\\Demo_041226\\model_versions\\rf_20261206_234530\\random_forest_model.pkl",
+    "preprocessing": "G:\\Thanh Tan\\VB2 (TTNT)\\HK1-2027\\Đồ án\\Demo_041226\\model_versions\\rf_20261206_234530\\random_forest_preprocessing.pkl"
+  },
+  "trained": true,
+  "backup_clean_data": "G:\\Thanh Tan\\VB2 (TTNT)\\HK1-2027\\Đồ án\\Demo_041226\\model_versions\\rf_20261206_234530\\clean_data_before_update.csv"
+}

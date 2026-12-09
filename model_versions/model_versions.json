@@ -1,0 +1,111 @@
+{
+  "latest_version": "rf_20261206_234530",
+  "latest_created_at": "2026-12-06T23:45:30+07:00",
+  "latest_metrics": {
+    "MAE": 0.4920772547968557,
+    "RMSE": 0.6075981867415478,
+    "R2": 0.7255647250722692,
+    "train_rows": 354,
+    "test_rows": 89,
+    "total_rows": 443,
+    "clean_rows": 437,
+    "history_rows_added": 6
+  },
+  "history_data_hash": "acd006a8534b9b2003e8c7f0e452e1580328948339be2ac8859a47da477d9d6a",
+  "versions": [
+    {
+      "version": "rf_20261206_234530",
+      "created_at": "2026-12-06T23:45:30+07:00",
+      "metrics": {
+        "MAE": 0.4920772547968557,
+        "RMSE": 0.6075981867415478,
+        "R2": 0.7255647250722692,
+        "train_rows": 354,
+        "test_rows": 89,
+        "total_rows": 443,
+        "clean_rows": 437,
+        "history_rows_added": 6
+      },
+      "model": "G:\\Thanh Tan\\VB2 (TTNT)\\HK1-2027\\Đồ án\\Demo_041226\\model_versions\\rf_20261206_234530\\random_forest_model.pkl",
+      "preprocessing": "G:\\Thanh Tan\\VB2 (TTNT)\\HK1-2027\\Đồ án\\Demo_041226\\model_versions\\rf_20261206_234530\\random_forest_preprocessing.pkl",
+      "training_report": "G:\\Thanh Tan\\VB2 (TTNT)\\HK1-2027\\Đồ án\\Demo_041226\\model_versions\\rf_20261206_234530\\training_report.json",
+      "merged_training_data": "G:\\Thanh Tan\\VB2 (TTNT)\\HK1-2027\\Đồ án\\Demo_041226\\model_versions\\rf_20261206_234530\\clean_data_with_history.csv",
+      "history_snapshot": "G:\\Thanh Tan\\VB2 (TTNT)\\HK1-2027\\Đồ án\\Demo_041226\\model_versions\\rf_20261206_234530\\prediction_history.csv",
+      "history_data_hash": "acd006a8534b9b2003e8c7f0e452e1580328948339be2ac8859a47da477d9d6a"
+    },
+    {
+      "version": "rf_20261206_220231",
+      "created_at": "2026-12-06T22:02:31+07:00",
+      "metrics": {
+        "MAE": 0.49311700674152054,
+        "RMSE": 0.6375043154296997,
+        "R2": 0.7297230650500146,
+        "train_rows": 355,
+        "test_rows": 89,
+        "total_rows": 444,
+        "clean_rows": 445,
+        "history_rows_added": 7
+      },
+      "model": "G:\\Thanh Tan\\VB2 (TTNT)\\HK1-2027\\Đồ án\\Demo_041226\\model_versions\\rf_20261206_220231\\random_forest_model.pkl",
+      "preprocessing": "G:\\Thanh Tan\\VB2 (TTNT)\\HK1-2027\\Đồ án\\Demo_041226\\model_versions\\rf_20261206_220231\\random_forest_preprocessing.pkl",
+      "training_report": "G:\\Thanh Tan\\VB2 (TTNT)\\HK1-2027\\Đồ án\\Demo_041226\\model_versions\\rf_20261206_220231\\training_report.json",
+      "merged_training_data": "G:\\Thanh Tan\\VB2 (TTNT)\\HK1-2027\\Đồ án\\Demo_041226\\model_versions\\rf_20261206_220231\\clean_data_with_history.csv",
+      "history_snapshot": "G:\\Thanh Tan\\VB2 (TTNT)\\HK1-2027\\Đồ án\\Demo_041226\\model_versions\\rf_20261206_220231\\prediction_history.csv",
+      "history_data_hash": "5ac882170b47f3aeec47002a87a507b82364bd6fd57835406272531e105629ce"
+    },
+    {
+      "version": "rf_20261206_180539",
+      "created_at": "2026-12-06T18:05:39+07:00",
+      "metrics": {
+        "MAE": 0.5160543647441809,
+        "RMSE": 0.6520160251671624,
+        "R2": 0.7322970247263376,
+        "train_rows": 353,
+        "test_rows": 89,
+        "total_rows": 442,
+        "clean_rows": 440,
+        "history_rows_added": 5
+      },
+      "model": "model_versions\\rf_20261206_180539\\random_forest_model.pkl",
+      "preprocessing": "model_versions\\rf_20261206_180539\\random_forest_preprocessing.pkl",
+      "training_report": "model_versions\\rf_20261206_180539\\training_report.json",
+      "merged_training_data": "model_versions\\rf_20261206_180539\\clean_data_with_history.csv"
+    },
+    {
+      "version": "rf_20261206_180029",
+      "created_at": "2026-12-06T18:00:30+07:00",
+      "metrics": {
+        "MAE": 0.45031423843459334,
+        "RMSE": 0.5741869643098757,
+        "R2": 0.7175444103679957,
+        "train_rows": 349,
+        "test_rows": 88,
+        "total_rows": 437,
+        "clean_rows": 437,
+        "history_rows_added": 5
+      },
+      "model": "model_versions\\rf_20261206_180029\\random_forest_model.pkl",
+      "preprocessing": "model_versions\\rf_20261206_180029\\random_forest_preprocessing.pkl",
+      "training_report": "model_versions\\rf_20261206_180029\\training_report.json",
+      "merged_training_data": "model_versions\\rf_20261206_180029\\clean_data_with_history.csv"
+    },
+    {
+      "version": "rf_20261206_175550",
+      "created_at": "2026-12-06T17:55:50+07:00",
+      "metrics": {
+        "MAE": 0.45031423843459334,
+        "RMSE": 0.5741869643098758,
+        "R2": 0.7175444103679955,
+        "train_rows": 349,
+        "test_rows": 88,
+        "total_rows": 437,
+        "clean_rows": 437,
+        "history_rows_added": 5
+      },
+      "model": "model_versions\\rf_20261206_175550\\random_forest_model.pkl",
+      "preprocessing": "model_versions\\rf_20261206_175550\\random_forest_preprocessing.pkl",
+      "training_report": "model_versions\\rf_20261206_175550\\training_report.json",
+      "merged_training_data": "model_versions\\rf_20261206_175550\\clean_data_with_history.csv"
+    }
+  ]
+}

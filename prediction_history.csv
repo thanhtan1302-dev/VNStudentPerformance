@@ -1,0 +1,7 @@
+prediction_id	timestamp	student_id	grade	assessment_type	age	gender	residential_area	father_age	father_job	mother_age	mother_job	CHEMISTRY	HISTORY	LITERATURE	BIOLOGY	ENGLISH	PHYSICS	math_actual	predicted_math	risk_status	absolute_error	relative_accuracy_percent
+4a53f3e0-57d4-4083-b413-f416a799f0c9	2026-12-06T22:52:03+07:00	47735990	12	15 phút	17	N?	Urban	58	"Nông, lâm, ng? nghi?p"	53	Khác	6.1	6.6	6.6	6	7	5.6	6.4	6.63	C?n theo dõi	0.23	96.46875
+130be2cd-ce7e-4f99-b923-ae3e2edfce8f	2026-12-06T23:05:32+07:00	47735998	12	15 phút	17	Nam	Urban	44	"Nông, lâm, ng? nghi?p"	44	Khác	8.2	7.3	6.6	6.3	6.8	9	9.8	7.88	An toàn	1.92	80.41185451
+5163bea6-10c3-4298-a8b2-17b9d1ab2bab	2026-12-06T23:37:46+07:00	51206065	11	15 phút	16	N?	Mountainous	37	"Nông, lâm, ng? nghi?p"	34	"Nông, lâm, ng? nghi?p"	4.5	7.6	6.3	6.4	7.2	6.2	6.6	6.68	An toàn	0.08	98.78787879
+6e011656-07ab-4de6-889d-8f9fcbc64f3b	2026-12-06T23:40:24+07:00	51206104	11	15 phút	16	Nam	Mountainous	45	"Nông, lâm, ng? nghi?p"	41	"Nông, lâm, ng? nghi?p"	5	4.8	5.8	7	3.8	5	7.1	6.41	C?n theo dõi	0.69	90.28169014
+f7d1e5c4-7c2e-4c32-8410-7e7ad49cec74	2026-12-06T23:43:15+07:00	55000610	10	15 phút	15	N?	Rural	42	Khác	34	Lao ??ng ph? thông	8.4	7.4	7.6	8.8	6.7	7.7	7.6	7.73	An toàn	0.13	98.28947368
+86969c33-98c8-4997-9f3e-45b624e26d74	2026-12-06T23:44:44+07:00	55000612	10	15 phút	15	Nam	Rural	42	Lao ??ng ph? thông	35	Lao ??ng ph? thông	9.8	8.3	8.9	9.8	7.1	9.9	9.9	9.1	An toàn	0.8	91.91919192
