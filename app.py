@@ -1621,7 +1621,7 @@ if uploaded_excel is not None:
         st.dataframe(excel_dataframe, hide_index=True, width="stretch", height=300, alt="Dữ liệu học sinh đọc từ file Excel")
 
         batch_assessment_type = st.selectbox(
-            "Loại điểm cần dự báo cho toàn bộ file",
+            "Loại điểm cho toàn bộ file",
             ["15 phút", "Giữa kỳ 1", "Cuối kỳ 1", "Giữa kỳ 2", "Cuối kỳ 2"],
             key="batch_assessment_type",
         )
