@@ -265,10 +265,18 @@ def get_available_model_versions(manifest):
         if not version or version in seen:
             continue
 
-        model_path = resolve_model_artifact_path(entry.get("model"))
-        preprocessing_path = resolve_model_artifact_path(entry.get("preprocessing"))
-        if model_path is None or preprocessing_path is None:
-            continue
+        version_dir = BASE_DIR / "model_versions" / version
+        model_path = version_dir / "random_forest_model.pkl"
+        preprocessing_path = version_dir / "random_forest_preprocessing.pkl"
+
+        if not model_path.exists() or not preprocessing_path.exists():
+            manifest_model_path = resolve_model_artifact_path(entry.get("model"))
+            manifest_preprocessing_path = resolve_model_artifact_path(entry.get("preprocessing"))
+            if manifest_model_path and manifest_model_path.exists():
+                model_path = manifest_model_path
+            if manifest_preprocessing_path and manifest_preprocessing_path.exists():
+                preprocessing_path = manifest_preprocessing_path
+
         if not model_path.exists() or not preprocessing_path.exists():
             continue
 
@@ -822,7 +830,7 @@ with form_column:
 
         st.markdown('<div class="section-label">Điểm các môn đã biết</div>', unsafe_allow_html=True)
         assessment_type = st.selectbox(
-            "Loại điểm cần dự báo",
+            "Loại điểm",
             ["15 phút", "Giữa kỳ 1", "Cuối kỳ 1", "Giữa kỳ 2", "Cuối kỳ 2"],
         )
         subject_a, subject_b, subject_c = st.columns(3)
