@@ -3,6 +3,7 @@ from html import escape
 from datetime import datetime
 from uuid import uuid4
 import json
+import io
 
 import joblib
 import pandas as pd
@@ -244,14 +245,54 @@ def history_option_label(history, session_id):
     return f"{student_label} · {row['assessment_type']} · {timestamp_label}"
 
 
+def resolve_model_artifact_path(path_value):
+    if not path_value:
+        return None
+    path = Path(str(path_value))
+    if not path.is_absolute():
+        path = BASE_DIR / path
+    return path.resolve()
+
+
+def get_available_model_versions(manifest):
+    if not manifest:
+        return []
+
+    available = []
+    seen = set()
+    for entry in manifest.get("versions", []):
+        version = str(entry.get("version", "")).strip()
+        if not version or version in seen:
+            continue
+
+        model_path = resolve_model_artifact_path(entry.get("model"))
+        preprocessing_path = resolve_model_artifact_path(entry.get("preprocessing"))
+        if model_path is None or preprocessing_path is None:
+            continue
+        if not model_path.exists() or not preprocessing_path.exists():
+            continue
+
+        seen.add(version)
+        available.append({
+            "version": version,
+            "created_at": entry.get("created_at", ""),
+            "metrics": entry.get("metrics", {}),
+            "model_path": model_path,
+            "preprocessing_path": preprocessing_path,
+        })
+    return available
+
+
 @st.cache_resource
-def load_artifacts():
-    if not MODEL_PATH.exists() or not PREPROCESSING_PATH.exists():
+def load_artifacts(model_path=None, preprocessing_path=None):
+    model_path = resolve_model_artifact_path(model_path) if model_path else MODEL_PATH
+    preprocessing_path = resolve_model_artifact_path(preprocessing_path) if preprocessing_path else PREPROCESSING_PATH
+    if not model_path.exists() or not preprocessing_path.exists():
         raise FileNotFoundError(
-            "Chưa có mô hình. Hãy chạy toàn bộ notebook VNStudentPerformance_Toan.ipynb trước."
+            "Chưa có mô hình hoặc phiên bản đã chọn không còn tồn tại."
         )
-    model = joblib.load(MODEL_PATH)
-    preprocessing = joblib.load(PREPROCESSING_PATH)
+    model = joblib.load(model_path)
+    preprocessing = joblib.load(preprocessing_path)
 
     required_keys = {"numeric_medians", "continuous_cols", "scaler", "feature_columns"}
     missing_keys = required_keys.difference(preprocessing)
@@ -591,11 +632,34 @@ st.set_page_config(
 apply_app_styles()
 render_app_header()
 
-try:
-    model, preprocessing = load_artifacts()
-except (FileNotFoundError, OSError, ValueError) as error:
-    st.error(str(error))
-    st.stop()
+model_manifest = load_latest_model_manifest()
+available_model_versions = get_available_model_versions(model_manifest)
+active_manifest_version = model_manifest.get("latest_version") if model_manifest else None
+
+if "selected_model_version" not in st.session_state:
+    st.session_state.selected_model_version = active_manifest_version
+
+selected_version = st.session_state.get("selected_model_version")
+selected_version_entry = next(
+    (entry for entry in available_model_versions if entry["version"] == selected_version),
+    None,
+)
+
+if selected_version_entry:
+    try:
+        model, preprocessing = load_artifacts(
+            selected_version_entry["model_path"],
+            selected_version_entry["preprocessing_path"],
+        )
+    except (FileNotFoundError, OSError, ValueError) as error:
+        st.error(str(error))
+        st.stop()
+else:
+    try:
+        model, preprocessing = load_artifacts()
+    except (FileNotFoundError, OSError, ValueError) as error:
+        st.error(str(error))
+        st.stop()
 
 if "profile_lookup_id" not in st.session_state:
     st.session_state.profile_lookup_id = ""
@@ -809,27 +873,70 @@ prediction_result_slot = form_column.container()
 
 with info_column:
     st.markdown('<div class="side-title">Phiên bản mô hình hiện tại</div>', unsafe_allow_html=True)
-    latest_manifest = load_latest_model_manifest()
-    if latest_manifest:
-        latest_metrics = latest_manifest["latest_metrics"]
+
+    if available_model_versions:
+        version_choices = [entry["version"] for entry in available_model_versions]
+        selected_index = version_choices.index(selected_version) if selected_version in version_choices else 0
+
+        def format_model_version(version_name):
+            entry = next((item for item in available_model_versions if item["version"] == version_name), None)
+            if not entry:
+                return version_name
+            created_at = str(entry.get("created_at", ""))
+            return f"{version_name} · {created_at}" if created_at else version_name
+
+        pending_version = st.selectbox(
+            "Chọn phiên bản mô hình",
+            version_choices,
+            index=selected_index,
+            format_func=format_model_version,
+            key="pending_model_version",
+        )
+        choose_version_clicked = st.button(
+            "Áp dụng phiên bản đã chọn",
+            icon=":material/history:",
+            width="stretch",
+            key="choose_model_version",
+        )
+        if choose_version_clicked:
+            st.session_state.selected_model_version = pending_version
+            st.session_state.last_prediction = None
+            st.rerun()
+
+    if selected_version_entry:
+        display_version = selected_version_entry["version"]
+        display_created_at = selected_version_entry["created_at"]
+        display_metrics = selected_version_entry["metrics"]
+    elif model_manifest:
+        display_version = model_manifest["latest_version"]
+        display_created_at = model_manifest["latest_created_at"]
+        display_metrics = model_manifest["latest_metrics"]
+    else:
+        display_version = None
+        display_created_at = None
+        display_metrics = None
+
+    if display_version:
         st.markdown(
             f'<div class="model-meta"><strong>Phiên bản:</strong> '
-            f'<code>{escape(str(latest_manifest["latest_version"]))}</code></div>',
+            f'<code>{escape(str(display_version))}</code></div>',
             unsafe_allow_html=True,
         )
-        st.markdown(
-            f'<div class="model-meta">Cập nhật: '
-            f'{escape(str(latest_manifest["latest_created_at"]))}</div>',
-            unsafe_allow_html=True,
-        )
-        st.metric("MAE", f"{latest_metrics['MAE']:.4f} điểm")
-        st.metric("RMSE", f"{latest_metrics['RMSE']:.4f} điểm")
-        st.metric("R²", f"{latest_metrics['R2']:.4f}")
-        st.caption(
-            f"Huấn luyện: {latest_metrics['train_rows']} dòng · "
-            f"Kiểm thử: {latest_metrics['test_rows']} dòng · "
-            f"Tổng: {latest_metrics['total_rows']} dòng"
-        )
+        if display_created_at:
+            st.markdown(
+                f'<div class="model-meta">Cập nhật: '
+                f'{escape(str(display_created_at))}</div>',
+                unsafe_allow_html=True,
+            )
+        if display_metrics:
+            st.metric("MAE", f"{display_metrics['MAE']:.4f} điểm")
+            st.metric("RMSE", f"{display_metrics['RMSE']:.4f} điểm")
+            st.metric("R²", f"{display_metrics['R2']:.4f}")
+            st.caption(
+                f"Huấn luyện: {display_metrics['train_rows']} dòng · "
+                f"Kiểm thử: {display_metrics['test_rows']} dòng · "
+                f"Tổng: {display_metrics['total_rows']} dòng"
+            )
     else:
         st.markdown('<div class="small-note">Đánh giá trên tập test giữ riêng sau khi huấn luyện.</div>', unsafe_allow_html=True)
         st.metric("MAE", "0.4503 điểm")
@@ -858,6 +965,8 @@ with info_column:
                 load_artifacts.clear()
                 st.cache_resource.clear()
                 metrics = retrain_report["metrics"]
+                st.session_state.selected_model_version = retrain_report["version"]
+                st.session_state.last_prediction = None
                 st.success(f"Đã train xong mô hình. Phiên bản mới: {retrain_report['version']}")
                 st.metric("MAE mới", f"{metrics['MAE']:.4f} điểm")
                 st.metric("RMSE mới", f"{metrics['RMSE']:.4f} điểm")
@@ -1263,3 +1372,297 @@ if last_prediction and last_prediction["signature"] == current_prediction_signat
                 st.dataframe(shap_features, hide_index=True, width="stretch", height=220)
             if shap_error:
                 st.warning(f"Không thể tạo giải thích SHAP: {shap_error}")
+
+BATCH_REQUIRED_COLUMNS = [
+    "STUDENT_ID", "AGE", "GRADE", "GENDER", "RESIDENTIAL_AREA",
+    "FATHER_AGE", "FATHER_JOB", "MOTHER_AGE", "MOTHER_JOB",
+    "CHEMISTRY", "HISTORY", "LITERATURE", "BIOLOGY", "ENGLISH", "PHYSICS",
+]
+
+BATCH_COLUMN_ALIASES = {
+    "STUDENT": "STUDENT_ID",
+    "Mã học sinh": "STUDENT_ID",
+    "Tuổi": "AGE",
+    "Khối lớp": "GRADE",
+    "Giới tính": "GENDER",
+    "Khu vực": "RESIDENTIAL_AREA",
+    "Tuổi bố": "FATHER_AGE",
+    "Nghề bố": "FATHER_JOB",
+    "Tuổi mẹ": "MOTHER_AGE",
+    "Nghề mẹ": "MOTHER_JOB",
+    "Hóa học": "CHEMISTRY",
+    "Lịch sử": "HISTORY",
+    "Ngữ văn": "LITERATURE",
+    "Sinh học": "BIOLOGY",
+    "Tiếng Anh": "ENGLISH",
+    "Vật lý": "PHYSICS",
+    "Toán thực tế": "MATH",
+    "Điểm Toán thực tế": "MATH",
+}
+
+
+def normalize_batch_columns(dataframe):
+    normalized = dataframe.copy()
+    rename_map = {}
+    for column in normalized.columns:
+        column_text = str(column).strip()
+        normalized_name = BATCH_COLUMN_ALIASES.get(column_text, column_text.upper().replace(" ", "_"))
+        rename_map[column] = normalized_name
+    return normalized.rename(columns=rename_map).reset_index(drop=True)
+
+
+def normalize_batch_job(job_value):
+    text = str(job_value).strip().lower()
+    if not text or text in {"nan", "none", "null"}:
+        return "Others"
+    if any(token in text for token in ["farmer", "nông", "lâm", "ngư", "fish", "livestock"]):
+        return "Farmer"
+    if any(token in text for token in ["business", "kinh doanh", "small", "shop", "sale"]):
+        return "Business"
+    if any(token in text for token in ["worker", "labor", "công nhân", "thợ", "driver", "lái xe"]):
+        return "Worker"
+    return "Others"
+
+
+def normalize_batch_gender(gender_value):
+    text = str(gender_value).strip().lower()
+    if text in {"nam", "m", "male", "1"}:
+        return "M"
+    if text in {"nữ", "nu", "f", "female", "0"}:
+        return "F"
+    return ""
+
+
+def normalize_batch_area(area_value):
+    area = str(area_value).strip()
+    return {"Nông thôn": "Rural", "Miền núi": "Mountainous", "Thành thị": "Urban"}.get(area, area)
+
+
+def format_batch_student_id(student_id):
+    if pd.isna(student_id):
+        return ""
+    if isinstance(student_id, float) and student_id.is_integer():
+        return str(int(student_id))
+    return str(student_id).strip()
+
+
+def predict_batch_dataframe(dataframe, model, preprocessing, assessment_type):
+    batch = normalize_batch_columns(dataframe)
+    missing_columns = [column for column in BATCH_REQUIRED_COLUMNS if column not in batch.columns]
+    if missing_columns:
+        return None, None, "Thiếu cột bắt buộc: " + ", ".join(missing_columns)
+
+    batch["STUDENT_ID"] = batch["STUDENT_ID"].apply(format_batch_student_id)
+    numeric_columns = [
+        "AGE", "GRADE", "FATHER_AGE", "MOTHER_AGE", "CHEMISTRY", "HISTORY",
+        "LITERATURE", "BIOLOGY", "ENGLISH", "PHYSICS",
+    ]
+    for column in numeric_columns:
+        batch[column] = pd.to_numeric(batch[column], errors="coerce")
+    batch["MATH"] = pd.to_numeric(batch["MATH"], errors="coerce") if "MATH" in batch.columns else pd.NA
+
+    result = batch.copy()
+    result["predicted_math"] = pd.NA
+    result["risk_status"] = pd.NA
+    result["absolute_error"] = pd.NA
+    result["relative_accuracy_percent"] = pd.NA
+    result["batch_error"] = ""
+    result["assessment_type"] = assessment_type
+
+    history_records = []
+    now = datetime.now().astimezone().isoformat(timespec="seconds")
+
+    for index, row in batch.iterrows():
+        row_errors = []
+        if not row["STUDENT_ID"]:
+            row_errors.append("Thiếu mã học sinh")
+
+        for column in numeric_columns:
+            if pd.isna(row[column]):
+                row_errors.append(f"Thiếu hoặc sai {column}")
+
+        gender = normalize_batch_gender(row["GENDER"])
+        if not gender:
+            row_errors.append("Giới tính không hợp lệ")
+
+        area = normalize_batch_area(row["RESIDENTIAL_AREA"])
+        if area not in {"Rural", "Mountainous", "Urban"}:
+            row_errors.append("Khu vực không hợp lệ")
+
+        for column in ["AGE", "GRADE", "FATHER_AGE", "MOTHER_AGE"]:
+            if pd.notna(row[column]) and row[column] < 0:
+                row_errors.append(f"{column} âm")
+        for column in ["CHEMISTRY", "HISTORY", "LITERATURE", "BIOLOGY", "ENGLISH", "PHYSICS"]:
+            if pd.notna(row[column]) and not (0 <= float(row[column]) <= 10):
+                row_errors.append(f"{column} ngoài khoảng 0-10")
+
+        if row_errors:
+            result.at[index, "batch_error"] = "; ".join(row_errors)
+            continue
+
+        try:
+            values = {
+                "AGE": float(row["AGE"]),
+                "GRADE": int(float(row["GRADE"])),
+                "GENDER": gender,
+                "RESIDENTIAL_AREA": area,
+                "FATHER_AGE": float(row["FATHER_AGE"]),
+                "FATHER_JOB": normalize_batch_job(row["FATHER_JOB"]),
+                "MOTHER_AGE": float(row["MOTHER_AGE"]),
+                "MOTHER_JOB": normalize_batch_job(row["MOTHER_JOB"]),
+                "CHEMISTRY": float(row["CHEMISTRY"]),
+                "HISTORY": float(row["HISTORY"]),
+                "LITERATURE": float(row["LITERATURE"]),
+                "BIOLOGY": float(row["BIOLOGY"]),
+                "ENGLISH": float(row["ENGLISH"]),
+                "PHYSICS": float(row["PHYSICS"]),
+            }
+            features = build_feature_row(values, preprocessing)
+            prediction = round(float(model.predict(features)[0]), 2)
+            actual = pd.to_numeric(pd.Series([row["MATH"]]), errors="coerce").iloc[0]
+
+            if pd.notna(actual) and float(actual) > 0:
+                absolute_error = abs(prediction - float(actual))
+                relative_accuracy = max(0.0, min(100.0, 100 * (1 - absolute_error / float(actual))))
+            else:
+                absolute_error = pd.NA
+                relative_accuracy = pd.NA
+
+            risk_status = get_combined_math_risk(actual, prediction)
+            result.at[index, "predicted_math"] = prediction
+            result.at[index, "risk_status"] = risk_status
+            result.at[index, "absolute_error"] = absolute_error
+            result.at[index, "relative_accuracy_percent"] = relative_accuracy
+
+            history_records.append({
+                "prediction_id": str(uuid4()),
+                "timestamp": now,
+                "student_id": row["STUDENT_ID"],
+                "assessment_type": assessment_type,
+                "age": row["AGE"],
+                "grade": row["GRADE"],
+                "gender": "Nam" if gender == "M" else "Nữ",
+                "residential_area": area,
+                "father_age": row["FATHER_AGE"],
+                "father_job": str(row["FATHER_JOB"]).strip(),
+                "mother_age": row["MOTHER_AGE"],
+                "mother_job": str(row["MOTHER_JOB"]).strip(),
+                "CHEMISTRY": row["CHEMISTRY"],
+                "HISTORY": row["HISTORY"],
+                "LITERATURE": row["LITERATURE"],
+                "BIOLOGY": row["BIOLOGY"],
+                "ENGLISH": row["ENGLISH"],
+                "PHYSICS": row["PHYSICS"],
+                "math_actual": actual,
+                "predicted_math": prediction,
+                "risk_status": risk_status,
+                "absolute_error": absolute_error,
+                "relative_accuracy_percent": relative_accuracy,
+            })
+        except (TypeError, ValueError, KeyError) as error:
+            result.at[index, "batch_error"] = f"Không thể dự đoán: {error}"
+
+    return batch, result, pd.DataFrame(history_records)
+
+
+st.divider()
+st.markdown('<div class="section-label">Dự đoán hàng loạt từ Excel</div>', unsafe_allow_html=True)
+st.caption("Tải file Excel có các cột cấu trúc như ảnh mẫu: thông tin học sinh, điểm 6 môn và có thể có cột MATH là điểm Toán thực tế.")
+
+template_batch = pd.DataFrame([{
+    "STUDENT_ID": "99000020",
+    "AGE": 15,
+    "GRADE": 10,
+    "GENDER": "M",
+    "RESIDENTIAL_AREA": "Urban",
+    "FATHER_AGE": 58,
+    "FATHER_JOB": "Small Business",
+    "MOTHER_AGE": 55,
+    "MOTHER_JOB": "Farmer",
+    "CHEMISTRY": 7.4,
+    "HISTORY": 8.9,
+    "LITERATURE": 8.0,
+    "BIOLOGY": 8.6,
+    "ENGLISH": 8.4,
+    "PHYSICS": 8.2,
+    "MATH": 7.9,
+}])
+template_buffer = io.BytesIO()
+with pd.ExcelWriter(template_buffer, engine="openpyxl") as template_writer:
+    template_batch.to_excel(template_writer, index=False, sheet_name="DuLieuHocSinh")
+
+st.download_button(
+    "Tải file Excel mẫu",
+    data=template_buffer.getvalue(),
+    file_name="mau_du_doan_hang_loat.xlsx",
+    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    icon=":material/download:",
+    width="stretch",
+)
+
+uploaded_excel = st.file_uploader(
+    "Chọn file Excel (.xlsx)",
+    type=["xlsx"],
+    key="batch_excel_uploader",
+)
+
+if uploaded_excel is not None:
+    try:
+        excel_dataframe = pd.read_excel(uploaded_excel)
+        st.caption(f"Đã đọc {len(excel_dataframe)} dòng từ file Excel.")
+        st.dataframe(excel_dataframe, hide_index=True, width="stretch", height=300, alt="Dữ liệu học sinh đọc từ file Excel")
+
+        batch_assessment_type = st.selectbox(
+            "Loại điểm cần dự báo cho toàn bộ file",
+            ["15 phút", "Giữa kỳ 1", "Cuối kỳ 1", "Giữa kỳ 2", "Cuối kỳ 2"],
+            key="batch_assessment_type",
+        )
+
+        run_batch_clicked = st.button(
+            "Dự đoán toàn bộ dữ liệu",
+            icon=":material/playlist_add_check:",
+            width="stretch",
+            key="run_batch_prediction",
+        )
+
+        if run_batch_clicked:
+            with st.spinner("Đang dự đoán hàng loạt..."):
+                normalized_batch, batch_result, batch_history = predict_batch_dataframe(
+                    excel_dataframe, model, preprocessing, batch_assessment_type
+                )
+
+            if normalized_batch is None:
+                st.error(batch_history if isinstance(batch_history, str) else "File Excel không hợp lệ.")
+            else:
+                valid_count = int(batch_result["predicted_math"].notna().sum())
+                error_count = int((batch_result["batch_error"] != "").sum())
+                if valid_count:
+                    existing_history = load_prediction_history()
+                    combined_history = pd.concat([existing_history, batch_history], ignore_index=True)
+                    save_prediction_history(combined_history)
+                    st.success(f"Đã dự đoán và lưu {valid_count} dòng hợp lệ vào lịch sử.")
+                if error_count:
+                    st.warning(f"Có {error_count} dòng không hợp lệ hoặc không thể dự đoán.")
+
+                st.dataframe(
+                    batch_result,
+                    hide_index=True,
+                    width="stretch",
+                    height=360,
+                    alt="Kết quả dự đoán hàng loạt cho dữ liệu Excel",
+                )
+
+                result_buffer = io.BytesIO()
+                with pd.ExcelWriter(result_buffer, engine="openpyxl") as result_writer:
+                    batch_result.to_excel(result_writer, index=False, sheet_name="KetQuaDuDoan")
+
+                st.download_button(
+                    "Tải kết quả dự đoán Excel",
+                    data=result_buffer.getvalue(),
+                    file_name="ket_qua_du_doan_hang_loat.xlsx",
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    icon=":material/table_view:",
+                    width="stretch",
+                )
+    except Exception as error:
+        st.error(f"Không thể đọc file Excel: {error}")
